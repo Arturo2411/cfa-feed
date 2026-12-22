@@ -108,6 +108,7 @@ select,input{min-height:48px;border:2px solid var(--line);border-radius:12px;bac
 <script src="quant.js"></script><script src="temas-1.js"></script><script src="temas-2.js"></script>
 <script>
 {
+const V="5"; // súbela en cada publicación: la app abierta se recarga al notar el cambio
 const $=i=>document.getElementById(i),DAY=864e5,KEY="cfafeed1";
 const dk=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)+"-"+String(d.getDate()).padStart(2,0);
 const back=n=>{const d=new Date;d.setHours(12);d.setDate(d.getDate()-n);return dk(d)};
@@ -317,7 +318,7 @@ function prog(){const left=Math.round((new Date(S.exam.v+"T12:00")-new Date(back
   <label>Mi meta diaria<select id="gm">${[5,10,20,30].map(n=>`<option value="${n}" ${n==S.goal.v?"selected":""}>${n} tarjetas al día</option>`).join("")}</select></label><p class="mut">Cuentan las preguntas, las tarjetas de memoria y la teoría que marques como entendida. El reto diario suma 5.</p>
   <label>Fecha de mi examen<input type="date" id="ed" value="${S.exam.v}"></label><p class="mut">El 15 de agosto de 2027 es solo una fecha de referencia. Pon la tuya cuando la reserves.</p>
   <h3>Llevar mi progreso a otro lugar</h3><p class="mut">Copia tu progreso aquí y pégalo en la otra app. Se suma a lo que ya tengas allí.</p><div class="row"><button class="btn alt" id="bc">Copiar mi progreso</button></div><label>Pegar progreso<input id="bi" autocomplete="off" placeholder="Pega aquí lo que copiaste"></label><button class="btn" id="bp">Sumar este progreso</button><p id="bs" role="status"></p>
-  <p class="mut">${QS.length} preguntas originales de práctica, no oficiales del CFA Institute. <span id="sy">${sync}</span></p><div class="row"><claude-share></claude-share><claude-comment></claude-comment></div></div>`;
+  <p class="mut">${QS.length} preguntas originales de práctica, no oficiales del CFA Institute. <span id="sy">${sync}</span> Versión ${V}.</p><div class="row"><claude-share></claude-share><claude-comment></claude-comment></div></div>`;
   mo=0;cal();
   $("gm").onchange=e=>{S.goal={v:+e.target.value,t:Date.now()};const c=check();save();prog();if(c)party()};
   $("ed").onchange=e=>{if(/^\d{4}-\d\d-\d\d$/.test(e.target.value)){S.exam={v:e.target.value,t:Date.now()};save();prog()}};
@@ -333,7 +334,12 @@ const route=()=>{const h=location.hash.slice(1);if(["retos","feed"].includes(h))
 // Un simulacro en curso sobrevive si la página se actualiza
 const boot=d=>{if(d?.quiz){quiz=d.quiz;show("retos")}};
 window.claude?.hot?.snapshot?.(()=>({quiz}));
+// Una sola vez: el 22/12/2026 fue de pruebas, su cuenta para la meta vuelve a cero (el XP se queda)
+try{if(!localStorage.getItem(KEY+"r1")){const d=S.days["2026-12-22"];if(d){d.n=d.ok=0;d.m=0;localStorage.setItem(KEY,JSON.stringify(S))}localStorage.setItem(KEY+"r1","1")}}catch{}
 check();head();reset();route();
+// Al volver a la app, se recarga si hay versión nueva y no estás en medio de algo
+document.addEventListener("visibilitychange",async()=>{if(document.hidden||!location.protocol.startsWith("http"))return;
+  try{const v=(await(await fetch("./",{cache:"no-cache"})).text()).match(/const V="(\d+)"/)?.[1];if(v&&+v>+V&&!(quiz&&!quiz.fin)&&!document.querySelector("dialog[open]"))location.reload()}catch{}});
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
 }
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
