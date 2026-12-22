@@ -66,7 +66,7 @@ dialog::backdrop{background:#0009}
 .week i{display:grid;place-items:center;height:38px;border-radius:10px;border:2px solid #10223a;font-style:normal;margin-top:3px}.week .on{background:#10223a;color:#fff}
 .fl{width:20px;height:20px;fill:var(--line);vertical-align:-3px;margin-right:4px}.fl.on{fill:var(--or)}
 #hf path{fill:url(#fg0)}header{position:relative}#gb{position:absolute;left:0;bottom:-2px;height:3px;background:var(--or);z-index:2;transition:width .3s}
-#fire{position:fixed;inset:0;margin:auto;width:250px;height:230px;z-index:9;border-radius:26px;background:var(--soft);border:2px solid var(--or);display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;padding:16px}#fire .fl{width:88px;height:88px;margin:0}#fire .num{font-size:25px}
+#fire{position:fixed;inset:0;margin:auto;width:260px;height:290px;z-index:9;border-radius:26px;background:var(--soft);border:2px solid var(--or);display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;padding:16px}#fire .fl{width:88px;height:88px;margin:0}#fire .num{font-size:25px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;font-size:14px}.cal i{display:grid;place-items:center;height:36px;border-radius:10px;font-style:normal}.cal .on{background:#10223a;color:#fff;font-weight:600}.cal .mid{border:2px dashed #10223a}#cal .tr i{background:#10223a}#cal .tr{background:#0003}.cal .hoy{outline:2px solid #10223a;outline-offset:1px}.ico:disabled{opacity:.35}
 .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.kp .num{font-size:clamp(28px,8vw,42px);display:block}.kp span{font-size:14px}
 .bars{display:grid;gap:14px}.bars button,.bars div.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;text-align:left;width:100%;font-weight:500;min-height:40px}
@@ -108,7 +108,7 @@ select,input{min-height:48px;border:2px solid var(--line);border-radius:12px;bac
 <script src="quant.js"></script><script src="temas-1.js"></script><script src="temas-2.js"></script>
 <script>
 {
-const V="5"; // súbela en cada publicación: la app abierta se recarga al notar el cambio
+const V="6"; // súbela en cada publicación: la app abierta se recarga al notar el cambio
 const $=i=>document.getElementById(i),DAY=864e5,KEY="cfafeed1";
 const dk=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)+"-"+String(d.getDate()).padStart(2,0);
 const back=n=>{const d=new Date;d.setHours(12);d.setDate(d.getDate()-n);return dk(d)};
@@ -167,9 +167,12 @@ function check(){const d=S.days[dk()];if(d&&!d.m&&d.n>=S.goal.v){d.m=1;return tr
 function streak(){let n=0,i=met(dk())?0:1;while(met(back(i))){n++;i++}return n}
 function best(){let m=0,n=0,p=0;for(const d of Object.keys(S.days).filter(met).sort()){const t=Math.round(new Date(d+"T12:00")/DAY);n=t-p==1?n+1:1;p=t;m=Math.max(m,n)}return m}
 // Celebración: una vez al día, al cumplir la meta
+// Avance para el widget del escritorio: solo números y fechas, viaja por el menú Compartir
+const wmsg=()=>`CFA Feed ${dk()} · hoy ${S.days[dk()]?.n||0}/${S.goal.v} · racha ${streak()} · mejor ${best()} · semana ${[6,5,4,3,2,1,0].map(i=>+met(back(i))).join("")} · examen ${S.exam.v}`;
+async function towidget(say){const t=wmsg();try{if(navigator.share)return await navigator.share({text:t});await navigator.clipboard.writeText(t);say("Copiado. Pégalo en el widget con su botón de flechas.")}catch(e){if(e.name!="AbortError")say("No se pudo compartir. Vuelve a intentarlo.")}}
 function party(){const k=streak(),e=$("fire");if(document.querySelector("dialog[open]")||quiz&&!quiz.fin)return;
-  e.innerHTML=`<svg class="fl on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-1 5.500-2.500 7.500C8.800 8.700 8.500 8 8.500 7 6 9.300 4.500 12 4.500 14.800 4.500 19 7.800 22 12 22s7.500-3 7.500-7.200C19.500 9.500 15 7 12 2z"/></svg><b class="num">${k} ${k==1?"día":"días"} de racha</b><span>${k==1?"¡Meta cumplida! Vuelve mañana.":k%7==0?"¡Otra semana completa!":k>=best()?"Es tu mejor racha.":"Meta de hoy cumplida."}</span>`;
-  e.hidden=false;clearTimeout(party.t);party.t=setTimeout(()=>e.hidden=true,2600);e.onclick=()=>e.hidden=true}
+  e.innerHTML=`<svg class="fl on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-1 5.500-2.500 7.500C8.800 8.700 8.500 8 8.500 7 6 9.300 4.500 12 4.500 14.800 4.500 19 7.800 22 12 22s7.500-3 7.500-7.200C19.500 9.500 15 7 12 2z"/></svg><b class="num">${k} ${k==1?"día":"días"} de racha</b><span>${k==1?"¡Meta cumplida! Vuelve mañana.":k%7==0?"¡Otra semana completa!":k>=best()?"Es tu mejor racha.":"Meta de hoy cumplida."}</span><button class="btn" id="fw">Prender mi widget</button>`;
+  e.hidden=false;clearTimeout(party.t);party.t=setTimeout(()=>e.hidden=true,6000);e.onclick=()=>e.hidden=true;$("fw").onclick=()=>towidget(t=>{$("fw").textContent=t})}
 // Calendario de racha del mes que se está viendo
 let mo=0;
 function cal(){const n=new Date,a=new Date(n.getFullYear(),n.getMonth()+mo,1),t=a.toLocaleDateString("es-PE",{month:"long",year:"numeric"}),k=streak(),T=S.days[dk()]?.n||0,hoy=met(dk()),G=S.goal.v;
@@ -314,12 +317,14 @@ const dom=c=>Math.round(c.reduce((s,x)=>s+Math.min(3,S.items[x.id]?.b||0)/3,0)/c
 function prog(){const left=Math.round((new Date(S.exam.v+"T12:00")-new Date(back(0)+"T12:00"))/DAY),t=Object.values(S.days).reduce((a,d)=>[a[0]+d.n,a[1]+d.ok],[0,0]),X=xp(),lv=Math.floor(X/250)+1;
   $("prog").innerHTML=`<div class="pg"><h2>${left>0?`Faltan ${left} días para tu examen`:"Llegó tu examen"}</h2><div class="band s"><div class="kp"><div><b class="num">${lv}</b><span>nivel</span></div><div><b class="num">${t[0]}</b><span>respuestas</span></div><div><b class="num">${t[0]?Math.round(t[1]/t[0]*100)+"%":"–"}</b><span>aciertos</span></div></div><div><span class="tr" style="display:block"><i style="width:${X%250/2.5}%"></i></span><p style="margin-top:6px">${250-X%250} XP para el nivel ${lv+1}</p></div></div>
   <div class="band o" id="cal"></div>
+  <div class="row"><button class="btn alt" id="wb">Actualizar mi widget</button></div><p class="mut" id="ws" role="status">En el menú que se abre, elige “Llama CFA”.</p>
   <h3>Tu dominio por tema</h3><p class="mut">Sube cuando recuerdas algo en días distintos. Abre un tema y toca una unidad para practicarla.</p><div>${TOPICS.map((t,i)=>{const p=dom(ALL.filter(x=>x.p==i));return`<details><summary><span>${t.name[1]}</span><b>${p}%</b><span class="tr"><i style="width:${p}%"></i></span><small>Pesa ${t.w} del examen 2027</small></summary><div class="bars">${MODS.map((m,j)=>{if(m.p!=i)return"";const q=dom(ALL.filter(x=>x.m==j));return`<button data-m="${j}"><span>${m.u+1}. ${m.name[1]}</span><b>${q}%</b><span class="tr"><i style="width:${q}%"></i></span></button>`}).join("")}</div></details>`}).join("")}</div>
   <label>Mi meta diaria<select id="gm">${[5,10,20,30].map(n=>`<option value="${n}" ${n==S.goal.v?"selected":""}>${n} tarjetas al día</option>`).join("")}</select></label><p class="mut">Cuentan las preguntas, las tarjetas de memoria y la teoría que marques como entendida. El reto diario suma 5.</p>
   <label>Fecha de mi examen<input type="date" id="ed" value="${S.exam.v}"></label><p class="mut">El 15 de agosto de 2027 es solo una fecha de referencia. Pon la tuya cuando la reserves.</p>
   <h3>Llevar mi progreso a otro lugar</h3><p class="mut">Copia tu progreso aquí y pégalo en la otra app. Se suma a lo que ya tengas allí.</p><div class="row"><button class="btn alt" id="bc">Copiar mi progreso</button></div><label>Pegar progreso<input id="bi" autocomplete="off" placeholder="Pega aquí lo que copiaste"></label><button class="btn" id="bp">Sumar este progreso</button><p id="bs" role="status"></p>
   <p class="mut">${QS.length} preguntas originales de práctica, no oficiales del CFA Institute. <span id="sy">${sync}</span> Versión ${V}.</p><div class="row"><claude-share></claude-share><claude-comment></claude-comment></div></div>`;
   mo=0;cal();
+  $("wb").onclick=()=>towidget(t=>{$("ws").textContent=t});
   $("gm").onchange=e=>{S.goal={v:+e.target.value,t:Date.now()};const c=check();save();prog();if(c)party()};
   $("ed").onchange=e=>{if(/^\d{4}-\d\d-\d\d$/.test(e.target.value)){S.exam={v:e.target.value,t:Date.now()};save();prog()}};
   $("bc").onclick=async()=>{const x=JSON.stringify(S);try{await navigator.clipboard.writeText(x);$("bs").textContent="Copiado. Ahora pégalo en la otra app."}catch{$("bi").value=x;$("bi").select();$("bs").textContent="No se pudo copiar solo. Copia el texto seleccionado de arriba."}};
