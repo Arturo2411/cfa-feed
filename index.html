@@ -43,7 +43,7 @@ nav button[aria-current=page]{color:var(--ink);font-weight:600}nav [aria-current
 .opt.sel{border-color:var(--ink);background:var(--soft)}
 .opt.ok{border-color:var(--ok);background:var(--okb)}.opt.no{border-color:var(--no);background:var(--nob)}
 .fb{margin:0;font-weight:600;min-height:24px}
-.t h2,.f h2,.d h2{font-size:clamp(27px,4.4vh,42px)}
+.t h2,.f h2,.d h2{font-size:min(clamp(27px,4.4vh,42px),7.8vw);overflow-wrap:break-word}
 .t ul{margin:0;padding-left:20px;display:grid;gap:7px}
 .fx{font:600 clamp(16px,2.4vh,21px)/1.45 Outfit,sans-serif;background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 14px;overflow-x:auto}
 .pic{width:100%;height:clamp(80px,19vh,180px);display:block}
@@ -103,12 +103,12 @@ select,input{min-height:48px;border:2px solid var(--line);border-radius:12px;bac
 <label id="lm">Unidad<select id="fm"></select></label>
 <label>Contenido<select id="fk"><option value="">Mezclado</option><option value="q">Solo preguntas</option><option value="t">Solo teoría</option><option value="f">Solo tarjetas de memoria</option><option value="s">Mis guardados</option></select></label>
 <label>Dificultad de las preguntas<select id="fl"><option value="">Todas</option><option value="1">1, básica</option><option value="2">2, intermedia</option><option value="3">3, difícil</option></select></label>
-<label>Idioma de las preguntas<select id="fg"><option value="0">Inglés, como en el examen</option><option value="1">Español</option></select></label>
+<label>Idioma de preguntas y tarjetas<select id="fg"><option value="0">Inglés, como en el examen</option><option value="1">Español</option></select></label>
 <p id="fe" class="mut" role="status"></p><button class="btn" id="fa">Ver feed</button></div></dialog>
 <script src="quant.js"></script><script src="temas-1.js"></script><script src="temas-2.js"></script>
 <script>
 {
-const V="6"; // súbela en cada publicación: la app abierta se recarga al notar el cambio
+const V="7"; // súbela en cada publicación: la app abierta se recarga al notar el cambio
 const $=i=>document.getElementById(i),DAY=864e5,KEY="cfafeed1";
 const dk=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)+"-"+String(d.getDate()).padStart(2,0);
 const back=n=>{const d=new Date;d.setHours(12);d.setDate(d.getDate()-n);return dk(d)};
@@ -218,7 +218,7 @@ paths:'<path d="M20 60 60 50l40 14 40-28 50 10 40-24 50-12M20 60l40 12 40-6 40 1
 scatter:'<path class="o" d="M20 96 285 14"/>'+[[40,78],[70,92],[95,62],[120,74],[150,44],[175,60],[205,28],[230,46],[262,12]].map(p=>`<circle class="s" cx="${p[0]}" cy="${p[1]}" r="6"/>`).join(""),
 net:'<path d="M50 30 150 15M50 30l100 40M50 30l100 25M50 80 150 15M50 80l100-10M50 80l100 20M150 15l100 40M150 58l100-3M150 100l100-45"/>'+[[50,30],[50,80],[150,15],[150,58],[150,100]].map(p=>`<circle class="s" cx="${p[0]}" cy="${p[1]}" r="9"/>`).join("")+'<circle class="os" cx="250" cy="55" r="12"/>'};
 const LV=[["","Basic","Intermediate","Hard"],["","Básica","Intermedia","Difícil"]];
-const say=["¡Bien ahí!","Correcto.","Esa era.","Dominada."];
+const say=[["Nice!","Correct.","That’s it.","Nailed it."],["¡Bien ahí!","Correcto.","Esa era.","Dominada."]];
 function sol(q,g=1){const d=$("sheet"),b=d.firstElementChild;
   const draw=()=>{b.innerHTML=`<div class="row"><h2>${g?"Solución":"Solution"}</h2><button class="btn alt" style="flex:none" data-g>${g?"English":"Español"}</button></div><p class="big"><b>${"ABC"[q.a]}. ${L(q.o[q.a],g)}</b></p><p class="big">${q.x[g]}</p><button class="btn" data-c>${g?"Cerrar":"Close"}</button>`;
     b.querySelector("[data-g]").onclick=()=>{g=1-g;draw()};b.querySelector("[data-c]").onclick=()=>d.close()};
@@ -229,7 +229,7 @@ const plain=h=>String(h).replace(/<sub>(.*?)<\/sub>/g,"_$1").replace(/<sup>(.*?)
 function ask(c,pick){const d=$("sheet"),b=d.firstElementChild,M=MODS[c.m],seen=pick!=null;
   const ctx=()=>{const T=`${TOPICS[c.p].name[0]} · ${M.name[0]}`;
     if(c.k=="t")return`${T}\nTeoría: ${c.h[1]}\n${c.f?"Fórmula: "+L(c.f,1)+"\n":""}${c.b.map(x=>"- "+x[1]).join("\n")}`;
-    if(c.k=="f")return`${T}\nTarjeta: ${c.q[0]}\nRespuesta: ${c.a[1]}`;
+    if(c.k=="f")return`${T}\nTarjeta: ${c.q[0]}\nRespuesta: ${c.a[0]}`;
     return`${T}\nPregunta: ${c.q[0]}\n${c.o.map((o,i)=>"ABC"[i]+". "+L(o,0)).join("\n")}\n${seen?`Correcta: ${"ABC"[c.a]}. ${pick>=0?`Yo marqué: ${"ABC"[pick]}.`:""}\nSolución: ${c.x[1]}`:"Aún no la respondo: guíame con pistas, sin decirme la respuesta."}`};
   const QK=c.k=="q"?(seen?[pick>=0&&pick!=c.a?"¿Por qué está mal lo que marqué?":"Explícame la solución paso a paso.","Dame otra pregunta parecida.","¿Cómo lo hago en la calculadora financiera?"]:["Dame una pista.","¿Qué concepto necesito aquí?","¿Qué significan estos términos?"]):["Explícamelo más simple.","Dame un ejemplo con números.","¿Cómo lo preguntan en el examen?"];
   b.innerHTML=`<div class="row"><h2>Pregúntale a Claude</h2><button class="ico" style="flex:none" data-c aria-label="Cerrar">${svg('<path d="m6 6 12 12M18 6 6 18"/>')}</button></div><p class="mut" style="font-size:15px">Se abre un chat con esta tarjeta ya incluida.</p><div class="row">${QK.map(x=>`<button class="chip" data-q>${x}</button>`).join("")}</div><label>Tu pregunta<textarea id="aq" rows="3" placeholder="Escribe lo que no te quedó claro"></textarea></label><a class="btn" id="ao" target="_blank" rel="noopener">Abrir en Claude</a><button class="btn alt" id="as">Enviar a la app de Claude</button><p id="am" class="mut" role="status"></p>`;
@@ -241,23 +241,23 @@ function ask(c,pick){const d=$("sheet"),b=d.firstElementChild,M=MODS[c.m],seen=p
   $("as").onclick=async()=>{try{if(navigator.share)return await navigator.share({text:msg()});await navigator.clipboard.writeText(msg());$("am").textContent="Copiado. Pégalo en un chat de Claude."}catch(e){if(e.name!="AbortError")$("am").textContent="No se pudo compartir. Usa “Abrir en Claude”."}};
   if(!d.open)d.showModal();d.scrollTop=0}
 function card(c){const el=document.createElement("article");el.className="card "+c.k;
-  let g=c.k=="t"?1:lang,pick=null,open=false,done=false,msg="";
+  let g=c.k=="t"?1:lang,pick=null,open=false,done=false,msg=["",""];
   const go=()=>el.nextElementSibling?.scrollIntoView();
   const draw=()=>{const M=MODS[c.m],sv=S.saved[c.id]?.v;let h=`<div class="meta"><b>${TOPICS[c.p].name[g]}</b>${c.k=="q"?" · "+LV[g][c.l]:""}<br>${M.name[g]}</div>`;
-    if(c.k=="t")h=`<svg class="pic" viewBox="0 0 300 112" aria-hidden="true">${PIC[c.pic]}</svg>`+h+`<h2>${c.h[g]}</h2>${c.f?`<div class="fx">${L(c.f,g)}</div>`:""}<ul>${c.b.map(x=>`<li>${x[g]}</li>`).join("")}</ul><button class="btn" data-ok ${done?"disabled":""}>${done?"Listo, sigue bajando":g?"Entendido":"Got it"}</button>`;
-    if(c.k=="q")h+=`<p class="qt">${c.q[g]}</p><div class="opts">${c.o.map((o,i)=>`<button class="opt ${pick==null?"":i==c.a?"ok":i==pick?"no":""}" data-o="${i}" ${pick==null?"":"disabled"}><b>${"ABC"[i]}</b><span>${L(o,g)}</span></button>`).join("")}</div><p class="fb" role="status">${msg}</p>`;
-    if(c.k=="f")h+=`<h2>${c.q[g]}</h2>`+(open?`<p class="ans">${c.a[1-g]}</p><div class="row"><button class="btn alt" data-r="0" ${done?"disabled":""}>Repasar</button><button class="btn" data-r="1" ${done?"disabled":""}>La sabía</button></div><p class="fb" role="status">${msg}</p>`:`<button class="btn" data-op>Ver respuesta</button>`);
-    el.innerHTML=`<div class="in"><div class="main">${h}</div><div class="rail"><button data-a>${I.as}Preguntar</button>${c.k=="q"?`<button data-s>${I.so}Solución</button>`:""}<button data-g aria-label="Traducir">${I.tr}${g?"English":"Español"}</button><button data-v aria-pressed="${!!sv}">${I.sv}${sv?"Guardado":"Guardar"}</button><button data-n>${I.dn}Seguir</button></div></div>`};
+    if(c.k=="t")h=`<svg class="pic" viewBox="0 0 300 112" aria-hidden="true">${PIC[c.pic]}</svg>`+h+`<h2>${c.h[g]}</h2>${c.f?`<div class="fx">${L(c.f,g)}</div>`:""}<ul>${c.b.map(x=>`<li>${x[g]}</li>`).join("")}</ul><button class="btn" data-ok ${done?"disabled":""}>${done?(g?"Listo, sigue bajando":"Done, keep scrolling"):g?"Entendido":"Got it"}</button>`;
+    if(c.k=="q")h+=`<p class="qt">${c.q[g]}</p><div class="opts">${c.o.map((o,i)=>`<button class="opt ${pick==null?"":i==c.a?"ok":i==pick?"no":""}" data-o="${i}" ${pick==null?"":"disabled"}><b>${"ABC"[i]}</b><span>${L(o,g)}</span></button>`).join("")}</div><p class="fb" role="status">${msg[g]}</p>`;
+    if(c.k=="f")h+=`<h2>${c.q[g]}</h2>`+(open?`<p class="ans">${c.a[g]}</p><div class="row"><button class="btn alt" data-r="0" ${done?"disabled":""}>${g?"Repasar":"Review"}</button><button class="btn" data-r="1" ${done?"disabled":""}>${g?"La sabía":"I knew it"}</button></div><p class="fb" role="status">${msg[g]}</p>`:`<button class="btn" data-op>${g?"Ver respuesta":"Show answer"}</button>`);
+    el.innerHTML=`<div class="in"><div class="main">${h}</div><div class="rail"><button data-a>${I.as}${g?"Preguntar":"Ask"}</button>${c.k=="q"?`<button data-s>${I.so}${g?"Solución":"Solution"}</button>`:""}<button data-g aria-label="Traducir">${I.tr}${g?"English":"Español"}</button><button data-v aria-pressed="${!!sv}">${I.sv}${g?(sv?"Guardado":"Guardar"):sv?"Saved":"Save"}</button><button data-n>${I.dn}${g?"Seguir":"Next"}</button></div></div>`;el.lang=g?"es":"en"};
   el.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
     if("n"in d)return go();
     if("a"in d)return ask(c,pick);
     if("g"in d)g=1-g;
     if("v"in d){S.saved[c.id]={v:!S.saved[c.id]?.v,t:Date.now()};save()}
-    if("s"in d){if(pick==null){pick=-1;msg="Viste la solución. Volverá pronto para que la intentes.";const o=S.items[c.id]||{b:0,n:0,ok:0};S.items[c.id]={...o,b:0,t:Date.now(),due:Date.now()};save()}sol(c)}
-    if("o"in d){pick=+d.o;const ok=pick==c.a,p=grade(c.id,ok,c.l*10);msg=(ok?say[count%4]:"Casi. Mira la solución; volverá pronto.")+(p?` +${p} XP`:"")}
+    if("s"in d){if(pick==null){pick=-1;msg=["You saw the solution. It will come back soon so you can try it.","Viste la solución. Volverá pronto para que la intentes."];const o=S.items[c.id]||{b:0,n:0,ok:0};S.items[c.id]={...o,b:0,t:Date.now(),due:Date.now()};save()}sol(c,g)}
+    if("o"in d){pick=+d.o;const ok=pick==c.a,p=grade(c.id,ok,c.l*10);msg=[0,1].map(l=>(ok?say[l][count%4]:["Not quite. Check the solution; it will come back soon.","Casi. Mira la solución; volverá pronto."][l])+(p?` +${p} XP`:""))}
     if("ok"in d){done=true;grade(c.id,true,5)}
     if("op"in d)open=true;
-    if("r"in d){done=true;const p=grade(c.id,d.r=="1",5);msg=(d.r=="1"?"Te la mostraré más adelante.":"Te la mostraré pronto.")+(p?` +${p} XP`:"")}
+    if("r"in d){done=true;const p=grade(c.id,d.r=="1",5);msg=[0,1].map(l=>(d.r=="1"?["You’ll see it again later.","Te la mostraré más adelante."]:["You’ll see it again soon.","Te la mostraré pronto."])[l]+(p?` +${p} XP`:""))}
     draw();if("o"in d)el.querySelector(".opts").classList.add("pop")};
   draw();return el}
 function dcard(){const el=document.createElement("article");el.className="card d";
@@ -303,7 +303,8 @@ function retos(){const R=$("retos");clearInterval(tick);
     ${sim.length?`<h3>Tus últimos simulacros</h3><div class="bars">${sim.map(([t,x])=>`<div class="r"><span>${new Date(+t).toLocaleDateString("es-PE",{day:"numeric",month:"short"})}</span><b>${x.ok} de ${x.n}</b><span class="tr"><i style="width:${x.ok/x.n*100}%"></i></span></div>`).join("")}</div>`:""}</div>`;
     if(!done)$("gd").onclick=()=>start("d");const si=()=>{SP=$("sp").value;SN=+$("sn").value;const n=Math.min(SN,QS.filter(q=>SP===""||q.p==SP).length);$("si").textContent=`${n<SN?`Este tema tiene ${n} preguntas por ahora: `:"Duración: "}${n*1.5} minutos.`};$("sp").onchange=$("sn").onchange=si;si();$("gs").onclick=()=>start("s");return}
   const T=quiz.ids.length;
-  if(quiz.fin){const p=quiz.fin.ok/T;R.innerHTML=`<div class="pg"><div class="band ${p>=.7?"o":"s"}"><h2>${quiz.fin.ok} de ${T}</h2><p>${p>=.7?"Buen resultado. Lo que fallaste volverá a tu feed.":"Repasa las soluciones. Lo que fallaste volverá a tu feed."}</p></div>${quiz.ids.map(id=>{const q=BY[id],a=quiz.ans[id];return`<div class="rev"><p><b>${q.q[quiz.g]}</b></p><p>${a==null?"Sin responder":`Tu respuesta: ${"ABC"[a]}. ${L(q.o[a],quiz.g)}`}${a===q.a?" (correcta)":""}</p>${a===q.a?"":`<p>Correcta: ${"ABC"[q.a]}. ${L(q.o[q.a],quiz.g)}</p>`}<p class="mut" style="font-size:16px">${q.x[1]}</p><button class="chip" style="justify-self:start" data-ask="${id}">Preguntar a Claude</button></div>`}).join("")}<button class="btn" id="qx">Volver a retos</button></div>`;
+  if(quiz.fin){const p=quiz.fin.ok/T;const e=quiz.g;R.innerHTML=`<div class="pg"><div class="band ${p>=.7?"o":"s"}"><h2>${quiz.fin.ok} de ${T}</h2><p>${p>=.7?"Buen resultado. Lo que fallaste volverá a tu feed.":"Repasa las soluciones. Lo que fallaste volverá a tu feed."}</p></div><button class="btn alt" id="qg">${e?"Ver en inglés":"Ver en español"}</button>${quiz.ids.map(id=>{const q=BY[id],a=quiz.ans[id];return`<div class="rev"><p><b>${q.q[quiz.g]}</b></p><p>${a==null?(e?"Sin responder":"Not answered"):`${e?"Tu respuesta":"Your answer"}: ${"ABC"[a]}. ${L(q.o[a],quiz.g)}`}${a===q.a?(e?" (correcta)":" (correct)"):""}</p>${a===q.a?"":`<p>${e?"Correcta":"Correct answer"}: ${"ABC"[q.a]}. ${L(q.o[q.a],quiz.g)}</p>`}<p class="mut" style="font-size:16px">${q.x[e]}</p><button class="chip" style="justify-self:start" data-ask="${id}">Preguntar a Claude</button></div>`}).join("")}<button class="btn" id="qx">Volver a retos</button></div>`;
+    $("qg").onclick=()=>{quiz.g=1-quiz.g;const y=R.scrollTop;retos();R.scrollTop=y};
     R.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>ask(BY[b.dataset.ask],quiz.ans[b.dataset.ask]??-1));
     $("qx").onclick=()=>{quiz=null;R.scrollTop=0;retos()};return}
   const q=BY[quiz.ids[quiz.i]],a=quiz.ans[q.id],left=T-Object.keys(quiz.ans).length;
