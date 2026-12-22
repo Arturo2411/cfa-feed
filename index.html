@@ -65,8 +65,9 @@ dialog::backdrop{background:#0009}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;font-weight:600}
 .week i{display:grid;place-items:center;height:38px;border-radius:10px;border:2px solid #10223a;font-style:normal;margin-top:3px}.week .on{background:#10223a;color:#fff}
 .fl{width:20px;height:20px;fill:var(--line);vertical-align:-3px;margin-right:4px}.fl.on{fill:var(--or)}
+#hf path{fill:url(#fg0)}header{position:relative}#gb{position:absolute;left:0;bottom:-2px;height:3px;background:var(--or);z-index:2;transition:width .3s}
 #fire{position:fixed;inset:0;margin:auto;width:250px;height:230px;z-index:9;border-radius:26px;background:var(--soft);border:2px solid var(--or);display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;padding:16px}#fire .fl{width:88px;height:88px;margin:0}#fire .num{font-size:25px}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;font-size:14px}.cal i{display:grid;place-items:center;height:36px;border-radius:10px;font-style:normal}.cal .on{background:#10223a;color:#fff;font-weight:600}.cal .hoy{outline:2px solid #10223a;outline-offset:1px}.ico:disabled{opacity:.35}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;font-size:14px}.cal i{display:grid;place-items:center;height:36px;border-radius:10px;font-style:normal}.cal .on{background:#10223a;color:#fff;font-weight:600}.cal .mid{border:2px dashed #10223a}#cal .tr i{background:#10223a}#cal .tr{background:#0003}.cal .hoy{outline:2px solid #10223a;outline-offset:1px}.ico:disabled{opacity:.35}
 .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.kp .num{font-size:clamp(28px,8vw,42px);display:block}.kp span{font-size:14px}
 .bars{display:grid;gap:14px}.bars button,.bars div.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;text-align:left;width:100%;font-weight:500;min-height:40px}
 .tr{grid-column:1/-1;height:9px;border-radius:9px;background:var(--line);overflow:hidden}.tr i{display:block;height:100%;background:var(--or);border-radius:9px}
@@ -83,8 +84,8 @@ select,input{min-height:48px;border:2px solid var(--line);border-radius:12px;bac
 @media(prefers-reduced-motion:no-preference){#feed{scroll-behavior:smooth}.pop{animation:p .3s}#fire .fl{animation:fl .5s 2}@keyframes fl{50%{transform:scale(1.14) rotate(-4deg)}}@keyframes p{40%{transform:scale(1.03)}}}
 .t .pic{height:clamp(80px,13vh,170px)}.np .pic{display:none}
 </style></head><body>
-<header><h1>CFA Feed</h1><button class="stat" id="br" aria-label="Ver mi racha" style="min-height:44px"><svg class="fl" id="hf" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-1 5.500-2.500 7.500C8.800 8.700 8.500 8 8.500 7 6 9.300 4.500 12 4.500 14.800 4.500 19 7.800 22 12 22s7.500-3 7.500-7.200C19.500 9.500 15 7 12 2z"/></svg><b id="hs">0</b> <span id="hd">días</span></button><span class="stat"><b id="hx">0</b> XP</span>
-<button class="ico" id="bf" aria-label="Filtrar el feed"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></header>
+<header><h1>CFA Feed</h1><button class="stat" id="br" aria-label="Ver mi racha" style="min-height:44px"><svg class="fl" id="hf" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="fg0" x1="0" y1="1" x2="0" y2="0"><stop id="g1" offset="0%" stop-color="#ff7a1a"/><stop id="g2" offset="0%" stop-color="#3a4f69"/></linearGradient></defs><path d="M12 2c1 4-1 5.500-2.500 7.500C8.800 8.700 8.500 8 8.500 7 6 9.300 4.500 12 4.500 14.800 4.500 19 7.800 22 12 22s7.500-3 7.500-7.200C19.500 9.500 15 7 12 2z"/></svg><b id="hs">0</b> <span id="hd">días</span></button><span class="stat"><b id="hx">0</b> XP</span>
+<button class="ico" id="bf" aria-label="Filtrar el feed"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button><i id="gb"></i></header>
 <main>
 <section id="feed" tabindex="0" aria-label="Feed de estudio"></section>
 <section id="retos" hidden></section>
@@ -125,20 +126,21 @@ MODS.forEach((m,mi)=>{
 });
 const QS=ALL.filter(c=>c.k=="q");
 // Estado: se combina entre dispositivos quedándose con lo más reciente
-const blank=()=>({items:{},days:{},saved:{},daily:{},sims:{},exam:{v:"2027-08-15",t:0}});
+const blank=()=>({items:{},days:{},saved:{},daily:{},sims:{},exam:{v:"2027-08-15",t:0},goal:{v:10,t:0}});
 function merge(a,b){const r=blank();
   for(const k of["items","saved"])for(const s of[a,b])for(const i in s?.[k]||{})if(!r[k][i]||s[k][i].t>r[k][i].t)r[k][i]={...s[k][i]};
-  for(const s of[a,b])for(const d in s?.days||{}){const x=r.days[d]||{xp:0,n:0,ok:0},y=s.days[d];r.days[d]={xp:Math.max(x.xp,y.xp),n:Math.max(x.n,y.n),ok:Math.max(x.ok,y.ok)}}
+  for(const s of[a,b])for(const d in s?.days||{}){const x=r.days[d]||{xp:0,n:0,ok:0},y=s.days[d];r.days[d]={xp:Math.max(x.xp,y.xp),n:Math.max(x.n,y.n),ok:Math.max(x.ok,y.ok),m:x.m||y.m?1:0}}
   for(const k of["daily","sims"])for(const s of[b,a])Object.assign(r[k],s?.[k]);
   for(const s of[a,b])if(s?.exam?.t>r.exam.t)r.exam={...s.exam};
+  for(const s of[a,b])if(s?.goal?.t>r.goal.t)r.goal={...s.goal};
   return r}
 // Lo pegado por el usuario se valida: solo ids conocidos, fechas y números
 function clean(o){if(!o||typeof o!="object"||!o.items||!o.days)throw 0;const r=blank(),n=v=>Math.max(0,Number(v)||0),D=/^\d{4}-\d\d-\d\d$/;
   for(const i in o.items)if(BY[i]){const c=o.items[i];r.items[i]={b:Math.min(5,Math.floor(n(c.b))),n:n(c.n),ok:n(c.ok),t:n(c.t),due:n(c.due)}}
   for(const i in o.saved||{})if(BY[i])r.saved[i]={v:!!o.saved[i].v,t:n(o.saved[i].t)};
-  for(const d in o.days)if(D.test(d))r.days[d]={xp:n(o.days[d].xp),n:n(o.days[d].n),ok:n(o.days[d].ok)};
+  for(const d in o.days)if(D.test(d))r.days[d]={xp:n(o.days[d].xp),n:n(o.days[d].n),ok:n(o.days[d].ok),m:o.days[d].m?1:0};
   for(const k of["daily","sims"])for(const d in o[k]||{})if(k=="daily"?D.test(d):/^\d{12,14}$/.test(d))r[k][d]={ok:n(o[k][d].ok),n:n(o[k][d].n)||1};
-  if(D.test(o.exam?.v))r.exam={v:o.exam.v,t:n(o.exam.t)};return r}
+  if(D.test(o.exam?.v))r.exam={v:o.exam.v,t:n(o.exam.t)};if([5,10,20,30].includes(o.goal?.v))r.goal={v:o.goal.v,t:n(o.goal.t)};return r}
 let S=blank(),lang=0;
 try{S=merge(S,JSON.parse(localStorage.getItem(KEY)));lang=+localStorage.getItem(KEY+"g")||0}catch{}
 let ref=null,tm,busy=false,dirty=false,sync="Tu progreso se guarda en este celular.";
@@ -158,27 +160,30 @@ async function push(){
 document.addEventListener("visibilitychange",()=>{if(document.hidden)push();else head()});
 const day=()=>S.days[dk()]||(S.days[dk()]={xp:0,n:0,ok:0});
 const xp=()=>Object.values(S.days).reduce((s,d)=>s+d.xp,0);
-function streak(){let n=0,i=S.days[dk()]?.n?0:1;while(S.days[back(i)]?.n){n++;i++}return n}
-function best(){let m=0,n=0,p=0;for(const d of Object.keys(S.days).filter(d=>S.days[d].n).sort()){const t=Math.round(new Date(d+"T12:00")/DAY);n=t-p==1?n+1:1;p=t;m=Math.max(m,n)}return m}
-// Celebración: una vez al día, con la primera respuesta
+// Un día cuenta para la racha solo si cumpliste la meta (m)
+const met=d=>!!S.days[d]?.m;
+function check(){const d=S.days[dk()];if(d&&!d.m&&d.n>=S.goal.v){d.m=1;return true}return false}
+function streak(){let n=0,i=met(dk())?0:1;while(met(back(i))){n++;i++}return n}
+function best(){let m=0,n=0,p=0;for(const d of Object.keys(S.days).filter(met).sort()){const t=Math.round(new Date(d+"T12:00")/DAY);n=t-p==1?n+1:1;p=t;m=Math.max(m,n)}return m}
+// Celebración: una vez al día, al cumplir la meta
 function party(){const k=streak(),e=$("fire");if(document.querySelector("dialog[open]")||quiz&&!quiz.fin)return;
-  e.innerHTML=`<svg class="fl on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-1 5.500-2.500 7.500C8.800 8.700 8.500 8 8.500 7 6 9.300 4.500 12 4.500 14.800 4.500 19 7.800 22 12 22s7.500-3 7.500-7.200C19.500 9.500 15 7 12 2z"/></svg><b class="num">${k} ${k==1?"día":"días"} de racha</b><span>${k==1?"¡Empezaste! Vuelve mañana.":k%7==0?"¡Otra semana completa!":k>=best()?"Es tu mejor racha.":"Sigue así."}</span>`;
+  e.innerHTML=`<svg class="fl on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-1 5.500-2.500 7.500C8.800 8.700 8.500 8 8.500 7 6 9.300 4.500 12 4.500 14.800 4.500 19 7.800 22 12 22s7.500-3 7.500-7.200C19.500 9.500 15 7 12 2z"/></svg><b class="num">${k} ${k==1?"día":"días"} de racha</b><span>${k==1?"¡Meta cumplida! Vuelve mañana.":k%7==0?"¡Otra semana completa!":k>=best()?"Es tu mejor racha.":"Meta de hoy cumplida."}</span>`;
   e.hidden=false;clearTimeout(party.t);party.t=setTimeout(()=>e.hidden=true,2600);e.onclick=()=>e.hidden=true}
 // Calendario de racha del mes que se está viendo
 let mo=0;
-function cal(){const n=new Date,a=new Date(n.getFullYear(),n.getMonth()+mo,1),t=a.toLocaleDateString("es-PE",{month:"long",year:"numeric"}),k=streak(),hoy=S.days[dk()]?.n;
+function cal(){const n=new Date,a=new Date(n.getFullYear(),n.getMonth()+mo,1),t=a.toLocaleDateString("es-PE",{month:"long",year:"numeric"}),k=streak(),T=S.days[dk()]?.n||0,hoy=met(dk()),G=S.goal.v;
   const N=new Date(a.getFullYear(),a.getMonth()+1,0).getDate(),of=(a.getDay()+6)%7;let c="<span></span>".repeat(of),q=0;
-  for(let i=1;i<=N;i++){const d=dk(new Date(a.getFullYear(),a.getMonth(),i)),x=S.days[d]?.n;if(x)q++;c+=`<i class="${x?"on":""} ${d==dk()?"hoy":""}" aria-label="${i}${x?", estudiaste":""}">${i}</i>`}
-  $("cal").innerHTML=`<h3>${k?`Racha de ${k} ${k==1?"día":"días"}`:"Empieza tu racha hoy"}</h3><p>${hoy?"Hoy ya cuenta. Vuelve mañana para seguirla.":k?"Responde algo hoy para no perderla.":"Una respuesta al día basta para mantenerla."} Mejor racha: ${best()}.</p><div class="row"><button class="ico" style="flex:none" id="c0" aria-label="Mes anterior">${svg('<path d="m15 6-6 6 6 6"/>')}</button><b style="flex:1;text-align:center">${t}</b><button class="ico" style="flex:none" id="c1" aria-label="Mes siguiente" ${mo<0?"":"disabled"}>${svg('<path d="m9 6 6 6-6 6"/>')}</button></div><div class="cal">${["L","M","M","J","V","S","D"].map(x=>`<b>${x}</b>`).join("")}${c}</div><p>${q} ${q==1?"día estudiado":"días estudiados"} este mes</p>`;
+  for(let i=1;i<=N;i++){const d=dk(new Date(a.getFullYear(),a.getMonth(),i)),x=met(d),y=!x&&S.days[d]?.n;if(x)q++;c+=`<i class="${x?"on":y?"mid":""} ${d==dk()?"hoy":""}" aria-label="${i}${x?", meta cumplida":y?", meta incompleta":""}">${i}</i>`}
+  $("cal").innerHTML=`<h3>${k?`Racha de ${k} ${k==1?"día":"días"}`:"Empieza tu racha hoy"}</h3><p>${hoy?"Meta de hoy cumplida. Vuelve mañana para seguirla.":`Hoy llevas ${T} de ${G} tarjetas. Te faltan ${G-T} para prender la llama.`} Mejor racha: ${best()}.</p><span class="tr" style="display:block"><i style="width:${hoy?100:Math.min(100,T/G*100)}%"></i></span><div class="row"><button class="ico" style="flex:none" id="c0" aria-label="Mes anterior">${svg('<path d="m15 6-6 6 6 6"/>')}</button><b style="flex:1;text-align:center">${t}</b><button class="ico" style="flex:none" id="c1" aria-label="Mes siguiente" ${mo<0?"":"disabled"}>${svg('<path d="m9 6 6 6-6 6"/>')}</button></div><div class="cal">${["L","M","M","J","V","S","D"].map(x=>`<b>${x}</b>`).join("")}${c}</div><p>${q} ${q==1?"día cumplido":"días cumplidos"} este mes</p>`;
   $("c0").onclick=()=>{mo--;cal()};$("c1").onclick=()=>{mo++;cal()}}
-function head(){const k=streak();$("hs").textContent=k;$("hf").classList.toggle("on",!!S.days[dk()]?.n);$("hd").textContent=k==1?"día":"días";$("hx").textContent=xp().toLocaleString("es-PE")}
+function head(){const k=streak();$("hs").textContent=k;const pc=met(dk())?100:Math.min(100,(S.days[dk()]?.n||0)/S.goal.v*100);$("g1").setAttribute("offset",pc+"%");$("g2").setAttribute("offset",pc+"%");$("gb").style.width=pc+"%";$("hd").textContent=k==1?"día":"días";$("hx").textContent=xp().toLocaleString("es-PE")}
 // Repaso espaciado: cada acierto aleja la tarjeta, cada fallo la trae de vuelta
 const GAP=[0,1,3,7,16,35];
 function grade(id,ok,pts){const c=S.items[id]||{b:0,n:0,ok:0},now=Date.now(),early=ok&&c.b>0&&c.due>now;
   const first=!c.t||dk(new Date(c.t))!=dk();
   const b=ok?(early?c.b:Math.min(5,c.b+1)):0;
   S.items[id]={b,n:c.n+1,ok:c.ok+(ok?1:0),t:now,due:early?c.due:now+GAP[b]*DAY-(b?6*36e5:0)};
-  const d=day();if(!d.n)setTimeout(party,350);d.n++;if(ok)d.ok++;const g=first?(ok?pts:2):0;d.xp+=g;save();return g}
+  const d=day();d.n++;if(check())setTimeout(party,350);if(ok)d.ok++;const g=first?(ok?pts:2):0;d.xp+=g;save();return g}
 // Feed
 let F={p:"",m:"",k:"",l:""},recent=[],count=0;
 const pool=()=>ALL.filter(c=>(F.p===""||c.p==F.p)&&(F.m===""||c.m==F.m)&&(!F.l||c.k!="q"||c.l==F.l)&&(F.k=="s"?S.saved[c.id]?.v:!F.k||c.k==F.k));
@@ -309,10 +314,12 @@ function prog(){const left=Math.round((new Date(S.exam.v+"T12:00")-new Date(back
   $("prog").innerHTML=`<div class="pg"><h2>${left>0?`Faltan ${left} días para tu examen`:"Llegó tu examen"}</h2><div class="band s"><div class="kp"><div><b class="num">${lv}</b><span>nivel</span></div><div><b class="num">${t[0]}</b><span>respuestas</span></div><div><b class="num">${t[0]?Math.round(t[1]/t[0]*100)+"%":"–"}</b><span>aciertos</span></div></div><div><span class="tr" style="display:block"><i style="width:${X%250/2.5}%"></i></span><p style="margin-top:6px">${250-X%250} XP para el nivel ${lv+1}</p></div></div>
   <div class="band o" id="cal"></div>
   <h3>Tu dominio por tema</h3><p class="mut">Sube cuando recuerdas algo en días distintos. Abre un tema y toca una unidad para practicarla.</p><div>${TOPICS.map((t,i)=>{const p=dom(ALL.filter(x=>x.p==i));return`<details><summary><span>${t.name[1]}</span><b>${p}%</b><span class="tr"><i style="width:${p}%"></i></span><small>Pesa ${t.w} del examen 2027</small></summary><div class="bars">${MODS.map((m,j)=>{if(m.p!=i)return"";const q=dom(ALL.filter(x=>x.m==j));return`<button data-m="${j}"><span>${m.u+1}. ${m.name[1]}</span><b>${q}%</b><span class="tr"><i style="width:${q}%"></i></span></button>`}).join("")}</div></details>`}).join("")}</div>
+  <label>Mi meta diaria<select id="gm">${[5,10,20,30].map(n=>`<option value="${n}" ${n==S.goal.v?"selected":""}>${n} tarjetas al día</option>`).join("")}</select></label><p class="mut">Cuentan las preguntas, las tarjetas de memoria y la teoría que marques como entendida. El reto diario suma 5.</p>
   <label>Fecha de mi examen<input type="date" id="ed" value="${S.exam.v}"></label><p class="mut">El 15 de agosto de 2027 es solo una fecha de referencia. Pon la tuya cuando la reserves.</p>
   <h3>Llevar mi progreso a otro lugar</h3><p class="mut">Copia tu progreso aquí y pégalo en la otra app. Se suma a lo que ya tengas allí.</p><div class="row"><button class="btn alt" id="bc">Copiar mi progreso</button></div><label>Pegar progreso<input id="bi" autocomplete="off" placeholder="Pega aquí lo que copiaste"></label><button class="btn" id="bp">Sumar este progreso</button><p id="bs" role="status"></p>
   <p class="mut">${QS.length} preguntas originales de práctica, no oficiales del CFA Institute. <span id="sy">${sync}</span></p><div class="row"><claude-share></claude-share><claude-comment></claude-comment></div></div>`;
   mo=0;cal();
+  $("gm").onchange=e=>{S.goal={v:+e.target.value,t:Date.now()};const c=check();save();prog();if(c)party()};
   $("ed").onchange=e=>{if(/^\d{4}-\d\d-\d\d$/.test(e.target.value)){S.exam={v:e.target.value,t:Date.now()};save();prog()}};
   $("bc").onclick=async()=>{const x=JSON.stringify(S);try{await navigator.clipboard.writeText(x);$("bs").textContent="Copiado. Ahora pégalo en la otra app."}catch{$("bi").value=x;$("bi").select();$("bs").textContent="No se pudo copiar solo. Copia el texto seleccionado de arriba."}};
   $("bp").onclick=()=>{let o;try{o=clean(JSON.parse($("bi").value))}catch{$("bs").textContent="Ese texto no es un progreso de CFA Feed. Cópialo otra vez completo.";return}S=merge(S,o);save();prog();$("bs").textContent="Listo, tu progreso se sumó."};
@@ -326,7 +333,7 @@ const route=()=>{const h=location.hash.slice(1);if(["retos","feed"].includes(h))
 // Un simulacro en curso sobrevive si la página se actualiza
 const boot=d=>{if(d?.quiz){quiz=d.quiz;show("retos")}};
 window.claude?.hot?.snapshot?.(()=>({quiz}));
-head();reset();route();
+check();head();reset();route();
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
 }
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
