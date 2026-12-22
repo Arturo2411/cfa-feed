@@ -3,7 +3,7 @@
 App de repaso para el CFA Level I: feed vertical con teoría, preguntas y tarjetas de memoria, reto diario y simulacro. Se instala desde el navegador y funciona sin internet.
 
 - `index.html`: la app
-- `quant.js`: contenido de Quantitative Methods. No cambiar los `id`: el progreso guardado depende de ellos.
+- `quant.js`, `temas-1.js`, `temas-2.js`: contenido de los 10 temas. No cambiar los `id`: el progreso guardado depende de ellos.
 - `sw.js`, `manifest.webmanifest`: instalación y uso sin internet
 
 Preguntas originales de práctica. Sin relación con el CFA Institute.
