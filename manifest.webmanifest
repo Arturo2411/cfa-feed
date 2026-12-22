@@ -1,0 +1,12 @@
+{
+  "id": "./", "name": "CFA Feed", "short_name": "CFA Feed", "lang": "es",
+  "description": "Repaso diario para el CFA Level I",
+  "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
+  "background_color": "#0b1726", "theme_color": "#0b1726",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [{"name": "Reto de hoy", "url": "./#retos"}]
+}
