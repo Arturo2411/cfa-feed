@@ -5,6 +5,7 @@ App de repaso para el CFA Level I: feed vertical con teoría, preguntas y tarjet
 - `index.html`: la app
 - `quant.js`, `temas-1.js`, `temas-2.js`: contenido de los 10 temas. No cambiar los `id`: el progreso guardado depende de ellos.
 - `extra.js`, `teoria.js`, `variantes.js`: teoría a fondo, lecturas, pistas y preguntas con números que cambian.
+- `banco-1.js` a `banco-5.js`: preguntas por concepto, con su teoría, módulo oficial e importancia. El formato está explicado al inicio de `banco-1.js`.
 - `sw.js`, `manifest.webmanifest`: instalación y uso sin internet
 
 Preguntas originales de práctica. Sin relación con el CFA Institute.
