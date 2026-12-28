@@ -1,5 +1,5 @@
 // Con internet: siempre la última versión. Sin internet: la última copia guardada.
-const C = "cfa-feed", FILES = ["./", "quant.js", "temas-1.js", "temas-2.js", "extra.js", "teoria.js", "variantes.js", "banco-1.js", "banco-2.js", "banco-3.js", "banco-4.js", "banco-5.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const C = "cfa-feed", FILES = ["./", "quant.js", "temas-1.js", "temas-2.js", "extra.js", "teoria.js", "variantes.js", "banco-1.js", "banco-2.js", "banco-3.js", "banco-4.js", "banco-5.js", "ingles.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); });
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {

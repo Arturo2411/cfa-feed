@@ -13,7 +13,7 @@ const B = (() => {
     if (CON[key]) throw Error("Concepto repetido: " + key);
     CON[key] = { h, th: th.split("|"), f, mod, w, u };
     (m.con = m.con || []).push(key);
-    (m.t2 = m.t2 || []).push({ id: key + "n", pic: m.t.pic, h, f, b: CON[key].th.map(x => [x, x]), con: key, es: 1 });
+    (m.t2 = m.t2 || []).push({ id: key + "n", pic: m.t.pic, h, f, b: CON[key].th.map(x => [x, x]), con: key });
     W[key + "n"] = w;
     qs.forEach(([l, q, o, x, chk], i) => {
       const id = key + (i + 1), txt = o.some(s => s.includes("|"));
