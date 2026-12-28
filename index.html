@@ -95,20 +95,26 @@ select,input{min-height:48px;border:2px solid var(--line);border-radius:12px;bac
 .disp{background:var(--soft);border-radius:12px;padding:8px 14px;text-align:right}.disp div{min-height:24px;overflow-wrap:anywhere;color:var(--mut)}.disp output{display:block;font:600 28px/1.25 Outfit,sans-serif;min-height:35px;overflow-wrap:anywhere}
 .keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.keys button{min-height:46px;border-radius:10px;background:var(--soft);font:600 18px Outfit,sans-serif}.keys .op{background:var(--sky)}.keys .eq{background:var(--or);color:#10223a}
 .tv{display:grid;gap:8px}.tv div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 84px;gap:8px;align-items:center}.tv label{font-size:14px;gap:0;display:block}.tv .btn{padding:8px}
+#sheet .row .btn{flex-basis:84px}#esc .row{gap:8px}#esc .ctl{display:flex;justify-content:center;align-items:center;gap:8px}#esc .ctl .ico{width:52px;height:52px}#esc .ctl>*{flex:none}#esc .ctl .play{width:72px;height:72px;border-radius:50%;background:var(--or);color:#10223a}#esc .play svg{width:34px;height:34px;fill:currentColor}
+#esc input[type=range]{min-height:36px;padding:0;border:0;accent-color:var(--or)}#esc .tx{font-size:19px;line-height:1.55;min-height:118px}#esc .es{color:var(--mut);margin-top:10px}#esc .mods [aria-current] span{color:var(--or);font-weight:600}#esc .mods small{color:var(--mut);white-space:nowrap}
+#wd{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:676px;margin:auto;z-index:7;background:#fff;color:#10223a;border-radius:18px;padding:14px 16px;box-shadow:0 6px 24px #0008;display:grid;gap:10px}#wd[hidden]{display:none}#wd b{font:600 22px Outfit,sans-serif}#wd p{margin:0}
+#wd .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#wd .row>*{min-height:44px;padding:4px;border-radius:12px;background:#e6edf5;color:#10223a;font-weight:600;font-size:15px;text-align:center;text-decoration:none;display:grid;place-items:center}
 </style></head><body>
 <header><h1>CFA Feed</h1><button class="stat" id="br" aria-label="Ver mi racha" style="min-height:44px"><svg class="fl" id="hf" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="fg0" x1="0" y1="1" x2="0" y2="0"><stop id="g1" offset="0%" stop-color="#ff7a1a"/><stop id="g2" offset="0%" stop-color="#3a4f69"/></linearGradient></defs><path d="M12 2c1 4-1 5.500-2.500 7.500C8.800 8.700 8.500 8 8.500 7 6 9.300 4.500 12 4.500 14.800 4.500 19 7.800 22 12 22s7.500-3 7.500-7.200C19.500 9.500 15 7 12 2z"/></svg><b id="hs">0</b> <span id="hd">días</span></button><span class="stat"><b id="hx">0</b> XP</span>
 <button class="ico" id="bf" aria-label="Filtrar el feed"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button><i id="gb"></i></header>
 <main>
 <section id="feed" tabindex="0" aria-label="Feed de estudio"></section>
 <section id="teoria" hidden></section>
+<section id="esc" hidden></section>
 <section id="retos" hidden></section>
 <section id="prog" hidden></section>
 </main>
-<div id="fire" role="status" hidden></div>
+<div id="fire" role="status" hidden></div><div id="wd" role="status" hidden></div>
 <button id="up" class="btn" hidden>Hay novedades. Toca para actualizar</button>
 <nav>
 <button data-v="feed" aria-current="page"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="m9 13 3 3 3-3M12 8v8"/></svg>Feed</button>
 <button data-v="teoria"><svg class="i" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/></svg>Teoría</button>
+<button data-v="esc"><svg class="i" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg>Escuchar</button>
 <button data-v="retos"><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 1 5 4 5M16 6h4c0 3-1 5-4 5M12 13v4M8 20h8"/></svg>Retos</button>
 <button data-v="prog"><svg class="i" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V4M19 20v-9"/></svg>Progreso</button>
 </nav>
@@ -126,16 +132,16 @@ select,input{min-height:48px;border:2px solid var(--line);border-radius:12px;bac
 <p id="cq"></p><div class="seg"><button id="s0" aria-pressed="true">Normal</button><button id="s1" aria-pressed="false">Financiera (TVM)</button></div>
 <div id="c0" class="sh" style="padding:0"><div class="disp"><div id="ce"></div><output id="co">0</output></div><div class="keys" id="ck2"></div></div>
 <div id="c1" class="tv" hidden></div></div></dialog>
-<script src="quant.js"></script><script src="temas-1.js"></script><script src="temas-2.js"></script><script src="extra.js"></script><script src="teoria.js"></script><script src="variantes.js"></script><script src="banco-1.js"></script><script src="banco-2.js"></script><script src="banco-3.js"></script><script src="banco-4.js"></script><script src="banco-5.js"></script><script src="ingles.js"></script>
+<script src="quant.js"></script><script src="temas-1.js"></script><script src="temas-2.js"></script><script src="extra.js"></script><script src="teoria.js"></script><script src="variantes.js"></script><script src="banco-1.js"></script><script src="banco-2.js"></script><script src="banco-3.js"></script><script src="banco-4.js"></script><script src="banco-5.js"></script><script src="ingles.js"></script><script src="voz.js"></script><script src="glosario.js"></script><script src="audio/tiempos.js"></script>
 <script>
 {
-const V="11"; // súbela en cada publicación: la app abierta se recarga al notar el cambio
+const V="12"; // súbela en cada publicación: la app abierta se recarga al notar el cambio
 const $=i=>document.getElementById(i),DAY=864e5,KEY="cfafeed1";
 const dk=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)+"-"+String(d.getDate()).padStart(2,0);
 const back=n=>{const d=new Date;d.setHours(12);d.setDate(d.getDate()-n);return dk(d)};
 const L=(v,g)=>Array.isArray(v)?v[g]:v;
 const svg=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
-const I={tr:svg('<path d="M4 6h9M8.500 4v2c0 4-2 7-5 8M6 9c1 3 3 4 6 5M12 20l4-10 4 10M13.500 17h5"/>'),sv:svg('<path d="M6 4h12v16l-6-4-6 4z"/>'),so:svg('<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2z"/>'),as:svg('<path d="M4 5h16v11H11l-5 4v-4H4zM9 10.500h.01M12 10.500h.01M15 10.500h.01"/>'),dn:svg('<path d="m6 9 6 6 6-6"/>')};
+const I={vo:svg('<path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>'),tr:svg('<path d="M4 6h9M8.500 4v2c0 4-2 7-5 8M6 9c1 3 3 4 6 5M12 20l4-10 4 10M13.500 17h5"/>'),sv:svg('<path d="M6 4h12v16l-6-4-6 4z"/>'),so:svg('<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2z"/>'),as:svg('<path d="M4 5h16v11H11l-5 4v-4H4zM9 10.500h.01M12 10.500h.01M15 10.500h.01"/>'),dn:svg('<path d="m6 9 6 6 6-6"/>')};
 // Índice de todo el contenido
 const ALL=[],BY={};
 // Temas en orden de estudio. El feed rota: la primera unidad de cada tema, luego la segunda...
@@ -253,10 +259,11 @@ net:'<path d="M50 30 150 15M50 30l100 40M50 30l100 25M50 80 150 15M50 80l100-10M
 const LV=[["","Basic","Intermediate","Hard"],["","Básica","Intermedia","Difícil"]];
 const say=[["Nice!","Correct.","That’s it.","Nailed it."],["¡Bien ahí!","Correcto.","Esa era.","Dominada."]];
 function sol(q,g=1){const d=$("sheet"),b=d.firstElementChild;
-  const draw=()=>{b.innerHTML=`<div class="row"><h2>${g?"Solución":"Solution"}</h2><button class="btn alt" style="flex:none" data-g>${g?"English":"Español"}</button></div><p class="big"><b>${"ABC"[q.a]}. ${L(q.o[q.a],g)}</b></p><p class="big">${q.x[g]}</p><p class="mut">${fuente(q,g)}</p><button class="btn alt" data-t>${g?"Ver la teoría":"See the theory"}</button><button class="btn" data-c>${g?"Cerrar":"Close"}</button>`;
-    b.querySelector("[data-g]").onclick=()=>{g=1-g;draw()};b.querySelector("[data-t]").onclick=()=>theory(q.m,q.con,g);b.querySelector("[data-c]").onclick=()=>d.close()};
+  const draw=()=>{b.lang=g?"es":"en";b.innerHTML=`<div class="row"><h2>${g?"Solución":"Solution"}</h2>${lbtn(q.id+"s",g)}<button class="btn alt" style="flex:none" data-g>${g?"English":"Español"}</button></div><p class="big"><b>${"ABC"[q.a]}. ${L(q.o[q.a],g)}</b></p><p class="big">${q.x[g]}</p><p class="mut">${fuente(q,g)}</p><button class="btn alt" data-t>${g?"Ver la teoría":"See the theory"}</button><button class="btn" data-c>${g?"Cerrar":"Close"}</button>`;
+    b.querySelector("[data-l]").onclick=()=>lee(q.id+"s",["The answer is "+"ABC"[q.a]+". "+SAY(L(q.o[q.a],0))+".",q.x[0]]);b.querySelector("[data-g]").onclick=()=>{g=1-g;draw()};b.querySelector("[data-t]").onclick=()=>theory(q.m,q.con,g);b.querySelector("[data-c]").onclick=()=>d.close()};
   draw();if(!d.open)d.showModal();d.scrollTop=0}
 for(const d of[$("sheet"),$("filt")])d.onclick=e=>{if(e.target==d)d.close()};
+$("sheet").addEventListener("close",()=>{calla();$("wd").hidden=true});
 // Preguntar a Claude: abre un chat nuevo con la tarjeta y la duda ya escritas
 const plain=h=>String(h).replace(/<sub>(.*?)<\/sub>/g,"_$1").replace(/<sup>(.*?)<\/sup>/g,"^($1)").replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").replace(/ +/g," ");
 function ask(c,pick){const d=$("sheet"),b=d.firstElementChild,M=MODS[c.m],seen=pick!=null;
@@ -265,7 +272,7 @@ function ask(c,pick){const d=$("sheet"),b=d.firstElementChild,M=MODS[c.m],seen=p
     if(c.k=="f")return`${T}\nTarjeta: ${c.q[0]}\nRespuesta: ${c.a[0]}`;
     return`${T}\nPregunta: ${c.q[0]}\n${c.o.map((o,i)=>"ABC"[i]+". "+L(o,0)).join("\n")}\n${seen?`Correcta: ${"ABC"[c.a]}. ${pick>=0?`Yo marqué: ${"ABC"[pick]}.`:""}\nSolución: ${c.x[1]}`:"Aún no la respondo: guíame con pistas, sin decirme la respuesta."}`};
   const QK=c.k=="q"?(seen?[pick>=0&&pick!=c.a?"¿Por qué está mal lo que marqué?":"Explícame la solución paso a paso.","Dame otra pregunta parecida.","¿Cómo lo hago en la calculadora financiera?"]:["Dame una pista.","¿Qué concepto necesito aquí?","¿Qué significan estos términos?"]):["Explícamelo más simple.","Dame un ejemplo con números.","¿Cómo lo preguntan en el examen?"];
-  b.innerHTML=`<div class="row"><h2>Pregúntale a Claude</h2><button class="ico" style="flex:none" data-c aria-label="Cerrar">${svg('<path d="m6 6 12 12M18 6 6 18"/>')}</button></div><p class="mut" style="font-size:15px">Se abre un chat con esta tarjeta ya incluida.</p><div class="row">${QK.map(x=>`<button class="chip" data-q>${x}</button>`).join("")}</div><label>Tu pregunta<textarea id="aq" rows="3" placeholder="Escribe lo que no te quedó claro"></textarea></label><a class="btn" id="ao" target="_blank" rel="noopener">Abrir en Claude</a><button class="btn alt" id="as">Enviar a la app de Claude</button><p id="am" class="mut" role="status"></p>`;
+  b.lang="es";b.innerHTML=`<div class="row"><h2>Pregúntale a Claude</h2><button class="ico" style="flex:none" data-c aria-label="Cerrar">${svg('<path d="m6 6 12 12M18 6 6 18"/>')}</button></div><p class="mut" style="font-size:15px">Se abre un chat con esta tarjeta ya incluida.</p><div class="row">${QK.map(x=>`<button class="chip" data-q>${x}</button>`).join("")}</div><label>Tu pregunta<textarea id="aq" rows="3" placeholder="Escribe lo que no te quedó claro"></textarea></label><a class="btn" id="ao" target="_blank" rel="noopener">Abrir en Claude</a><button class="btn alt" id="as">Enviar a la app de Claude</button><p id="am" class="mut" role="status"></p>`;
   const t=$("aq"),msg=()=>plain(`Estoy preparando el CFA Level I. Respóndeme en español, claro y breve.\n\n${ctx()}\n\nMi duda: `)+(t.value.trim()||QK[0]);
   const up=()=>{$("ao").href="https://claude.ai/new?q="+encodeURIComponent(msg())};
   t.oninput=up;up();
@@ -280,9 +287,10 @@ function card(c){const el=document.createElement("article");el.className="card "
     if(c.k=="t")h=`<svg class="pic" viewBox="0 0 300 112" aria-hidden="true">${PIC[c.pic]}</svg>`+h+`<h2>${c.h[g]}</h2>${c.f?`<div class="fx">${L(c.f,g)}</div>`:""}<ul>${c.b.map(x=>`<li>${x[g]}</li>`).join("")}</ul>${c.con?`<p class="mut more" style="margin:0" hidden>${g?"Hay más ideas en “Profundizar”.":"There is more in “Go deeper”."}</p>`:""}<button class="btn alt" data-t>${g?"Profundizar":"Go deeper"}</button><button class="btn" data-ok ${done?"disabled":""}>${done?(g?"Listo, sigue bajando":"Done, keep scrolling"):g?"Entendido":"Got it"}</button>`;
     if(c.k=="q")h+=`<p class="qt">${c.q[g]}</p><div class="opts">${c.o.map((o,i)=>`<button class="opt ${pick==null?"":i==c.a?"ok":i==pick?"no":""}" data-o="${i}" ${pick==null?"":"disabled"}><b>${"ABC"[i]}</b><span>${L(o,g)}</span></button>`).join("")}</div><p class="fb" role="status">${msg[g]}</p><div class="chips">${NUM(id)?`<button data-c>${g?"Calculadora":"Calculator"}</button>`:""}${HINT[id]?`<button data-h aria-expanded="${tip}">${g?"Pista":"Hint"}</button>`:""}${thb()}</div>${tip?hint(id,g):""}`;
     if(c.k=="f")h+=`<h2>${c.q[g]}</h2>`+(open?`<p class="ans">${c.a[g]}</p><div class="row"><button class="btn alt" data-r="0" ${done?"disabled":""}>${g?"Repasar":"Review"}</button><button class="btn" data-r="1" ${done?"disabled":""}>${g?"La sabía":"I knew it"}</button></div><p class="fb" role="status">${msg[g]}</p>`:`<button class="btn" data-op>${g?"Ver respuesta":"Show answer"}</button>`)+`<div class="chips">${thb()}</div>`;
-    el.innerHTML=`<div class="in"><div class="main">${h}</div><div class="rail"><button data-a>${I.as}${g?"Preguntar":"Ask"}</button>${c.k=="q"?`<button data-s>${I.so}${g?"Solución":"Solution"}</button>`:""}<button data-g aria-label="Traducir">${I.tr}${g?"English":"Español"}</button><button data-v aria-pressed="${!!sv}">${I.sv}${g?(sv?"Guardado":"Guardar"):sv?"Saved":"Save"}</button><button data-n>${I.dn}${g?"Seguir":"Next"}</button></div></div>`;el.lang=g?"es":"en"};
+    el.innerHTML=`<div class="in"><div class="main">${h}</div><div class="rail">${lbtn(c.id,g,1)}<button data-a>${I.as}${g?"Preguntar":"Ask"}</button>${c.k=="q"?`<button data-s>${I.so}${g?"Solución":"Solution"}</button>`:""}<button data-g aria-label="Traducir">${I.tr}${g?"English":"Español"}</button><button data-v aria-pressed="${!!sv}">${I.sv}${g?(sv?"Guardado":"Guardar"):sv?"Saved":"Save"}</button><button data-n>${I.dn}${g?"Seguir":"Next"}</button></div></div>`;el.lang=g?"es":"en"};
   el.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
     if("n"in d)return go();
+    if("l"in d)return c.con&&c.k=="t"?clip(c.con):lee(c.id,c.k=="q"?[c.q[0],...c.o.map((o,i)=>"ABC"[i]+". "+SAY(L(o,0))+".")]:c.k=="f"?[c.q[0],...(open?[c.a[0]]:[])]:[c.h[0]+".",...(c.f?[L(c.f,0)]:[]),...c.b.map(x=>x[0])]);
     if("a"in d)return ask(c,pick);
     if("t"in d)return theory(c.m,c.con,g);
     if("c"in d)return calc(c.q[g]);
@@ -306,8 +314,8 @@ const conc=(k,g)=>{const c=CON[k];return`<h3>${c.h[g]}</h3>${c.f?`<p class="hint
 const srcs=(a,g)=>`<div class="src">${a.map(k=>{const s=SRC[k],t=tit(k,g);return`<div>${s[2]?`<a href="${s[2]}" target="_blank" rel="noopener">${t}</a>`:`<b>${t}</b>`}<span>${g?s[1]:EN.src[k][0]}</span></div>`}).join("")}</div>`;
 // Abre en el idioma de la tarjeta de origen y se puede cambiar ahí mismo
 function theory(mi,k,g=lang){const m=MODS[mi],d=$("sheet"),b=d.firstElementChild;
-  const draw=()=>{const t=g?m.d:EN.uni[m.id];b.lang=g?"es":"en";b.innerHTML=`<div class="row"><h2 style="flex:1 1 100%">${m.name[g]}</h2><button class="btn alt" data-g>${g?"English":"Español"}</button><button class="btn alt" data-c>${g?"Cerrar":"Close"}</button></div>${k?`<div class="key">${conc(k,g)}<p class="mut">${g?"Módulo oficial 2027":"Official 2027 module"}: ${CON[k].mod.split("; ").join(" · ")}</p></div><h3>${g?"Resumen de la unidad":"Unit summary"}</h3>`:""}${m.t.f?`<div class="fx">${L(m.t.f,g)}</div>`:""}${t[0].split("|").map(p=>`<p>${p}</p>`).join("")}<h3>${g?"Ejemplo resuelto":"Worked example"}</h3><p class="hint">${t[1]}</p><h3>${g?"La trampa típica":"The typical trap"}</h3><p>${t[2]}</p>${(m.con||[]).filter(x=>x!=k).sort((a,b)=>CON[b].w-CON[a].w).map(x=>conc(x,g)).join("")}<h3>${g?"Para leer más":"Further reading"}</h3>${srcs(m.src,g)}<button class="btn" data-p>${g?"Practicar este módulo":"Practise this module"}</button>`;
-    b.querySelector("[data-g]").onclick=()=>{g=1-g;const y=d.scrollTop;draw();d.scrollTop=y};
+  const draw=()=>{const t=g?m.d:EN.uni[m.id];b.lang=g?"es":"en";b.innerHTML=`<div class="row"><h2 style="flex:1 1 100%">${m.name[g]}</h2>${lbtn(k||m.id,g)}<button class="btn alt" data-g>${g?"English":"Español"}</button><button class="btn alt" data-c>${g?"Cerrar":"Close"}</button></div>${k?`<div class="key">${conc(k,g)}<p class="mut">${g?"Módulo oficial 2027":"Official 2027 module"}: ${CON[k].mod.split("; ").join(" · ")}</p></div><h3>${g?"Resumen de la unidad":"Unit summary"}</h3>`:""}${m.t.f?`<div class="fx">${L(m.t.f,g)}</div>`:""}${t[0].split("|").map(p=>`<p>${p}</p>`).join("")}<h3>${g?"Ejemplo resuelto":"Worked example"}</h3><p class="hint">${t[1]}</p><h3>${g?"La trampa típica":"The typical trap"}</h3><p>${t[2]}</p>${(m.con||[]).filter(x=>x!=k).sort((a,b)=>CON[b].w-CON[a].w).map(x=>conc(x,g)).join("")}<h3>${g?"Para leer más":"Further reading"}</h3>${srcs(m.src,g)}<button class="btn" data-p>${g?"Practicar este módulo":"Practise this module"}</button>`;
+    b.querySelector("[data-l]").onclick=()=>clip(k||m.id);b.querySelector("[data-g]").onclick=()=>{g=1-g;const y=d.scrollTop;draw();d.scrollTop=y};
     b.querySelector("[data-c]").onclick=()=>d.close();b.querySelector("[data-p]").onclick=()=>{d.close();F={p:String(m.p),m:String(mi),k:"",l:""};reset();show("feed")}};
   draw();if(!d.open)d.showModal();d.scrollTop=0}
 function teoria(){const g=lang;$("teoria").innerHTML=`<div class="pg" lang="${g?"es":"en"}"><h2>${g?"Teoría":"Theory"}</h2><p>${g?"Cada unidad trae la idea central, un ejemplo resuelto, la trampa típica y sus conceptos, de más a menos importante. Abre un tema para ver sus unidades y qué leer.":"Each unit has the main idea, a worked example, the typical trap and its concepts, from most to least important. Open a topic to see its units and what to read."}</p><div>${TOPICS.map((t,p)=>`<details><summary><span>${t.name[g]}</span><b>${t.w}</b><small>${t.mods.length} ${g?"unidades":"units"}</small></summary><div class="mods">${MODS.map((m,i)=>m.p==p?`<button data-i="${i}"><span>${m.u+1}. ${m.name[g]}</span>${I.dn}</button>`:"").join("")}</div><h3 style="margin:18px 0 12px">${g?"Para leer":"Reading list"}</h3><div style="padding-bottom:20px">${srcs([...new Set(t.mods.flatMap(m=>m.src))],g)}</div></details>`).join("")}</div>
@@ -355,7 +363,7 @@ function fit(e){if(!e.matches(".t")||!feed.clientHeight)return;e.classList.remov
 const ro=new ResizeObserver(()=>feed.querySelectorAll(".t").forEach(fit));ro.observe(feed);document.fonts?.ready.then(()=>feed.querySelectorAll(".t").forEach(fit));
 function more(n=4){for(let i=0;i<n;i++){const c=next();if(c){const e=card(c);feed.append(e);fit(e)}}}
 function reset(){feed.innerHTML="";recent=[];count=0;if(!S.daily[dk()]&&F.k==""&&F.p===""&&!F.l&&!F.c)feed.append(dcard());more();feed.scrollTop=0}
-feed.addEventListener("scroll",()=>{if(feed.scrollTop+feed.clientHeight*3>feed.scrollHeight)more()},{passive:true});
+feed.addEventListener("scroll",()=>{const i=Math.round(feed.scrollTop/feed.clientHeight);if(i!=feed.i){feed.i=i;calla();$("wd").hidden=true}if(feed.scrollTop+feed.clientHeight*3>feed.scrollHeight)more()},{passive:true});
 addEventListener("keydown",e=>{if(view!="feed"||document.querySelector("dialog[open]")||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();
   const i=Math.round(feed.scrollTop/feed.clientHeight)+(e.key=="ArrowDown"?1:-1);feed.children[i]?.scrollIntoView()});
 // Filtros
@@ -420,11 +428,90 @@ function prog(){const left=Math.round((new Date(S.exam.v+"T12:00")-new Date(back
   $("bp").onclick=()=>{let o;try{o=clean(JSON.parse($("bi").value))}catch{$("bs").textContent="Ese texto no es un progreso de CFA Feed. Cópialo otra vez completo.";return}S=merge(S,o);save();prog();$("bs").textContent="Listo, tu progreso se sumó."};
   $("prog").querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{F={p:String(MODS[b.dataset.m].p),m:b.dataset.m,k:"",l:""};reset();show("feed")})}
 let view="feed";
-function show(v){view=v;for(const s of["feed","teoria","retos","prog"])$(s).hidden=s!=v;
+// Escuchar. Preguntas y palabras: la voz del celular. Teoría: audios grabados en audio/, uno por unidad
+const A=new Audio;A.preload="none";let hab=null,modo="",fin=0;
+const PI=PISTAS(MODS),PK=Object.fromEntries(PI.map((p,i)=>[p.id,i]));
+let E={t:"",u:MODS[0].id,s:0,v:1,es:false,h:{}};try{E={...E,...JSON.parse(localStorage.getItem(KEY+"a"))}}catch{}
+if(!AT[E.u+"$"])E.u=MODS[0].id;const guarda=()=>{try{localStorage.setItem(KEY+"a",JSON.stringify(E))}catch{}};
+const lbtn=(id,g,rail)=>`<button ${rail?"":'class="btn alt" style="flex:none"'} data-l="${id}">${rail?I.vo:""}<span>${g?hab==id?"Parar":"Escuchar":hab==id?"Stop":"Listen"}</span></button>`;
+const pinta=()=>document.querySelectorAll("[data-l]").forEach(b=>{const g=b.closest("[lang]").lang=="es",y=b.dataset.l==hab;b.lastElementChild.textContent=g?y?"Parar":"Escuchar":y?"Stop":"Listen"});
+// Detiene lo que se lee en una tarjeta. El reproductor de la pestaña Escuchar sigue sonando
+const calla=()=>{if(!hab)return;hab=null;window.speechSynthesis?.cancel();if(modo=="clip"){A.pause();modo=""}$("wd").hidden=true;pinta()};
+const voz=()=>{const V=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)),f=x=>V.find(x);return f(v=>/US/.test(v.lang)&&/natural|premium|enhanced/i.test(v.name))||f(v=>/Google US|Samantha/.test(v.name))||f(v=>/en[-_]US/i.test(v.lang)&&v.default)||f(v=>/en[-_]US/i.test(v.lang))||V[0]};
+let turno=0;
+function habla(T,rate,end){const S0=window.speechSynthesis;if(!S0)return end?.(1);S0.cancel();const n=++turno,v=voz();
+  // Frase por frase: algunos celulares cortan los textos largos
+  const q=T.flatMap(t=>SAY(t).match(/.+?[.;:?!](?= |$)|.+$/g)||[]);habla.u=[];
+  q.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";if(v)u.voice=v;u.rate=rate;u.onend=()=>{if(n==turno&&i==q.length-1)end?.()};u.onerror=e=>{if(n==turno&&!/cancel|interrupt/.test(e.error))end?.(1)};habla.u.push(u);S0.speak(u)})}
+function lee(id,T){if(hab==id)return calla();calla();para();hab=id;pinta();habla(T,.92*E.v,()=>{if(hab==id){hab=null;pinta()}})}
+const pos=()=>{if(modo=="lista"&&A.currentTime){E.s=A.currentTime;guarda()}},para=()=>{pos();if(modo=="lista")A.pause()};
+// Un concepto grabado; si no hay internet, lo lee la voz del celular
+function clip(k){if(hab==k)return calla();calla();para();const p=PI[PK[k]],i=PK[k],s=AT[k][0],n=PI[i+1];hab=k;modo="clip";fin=n&&n.m==p.m?AT[n.id][0]-.8:1e9;pinta();
+  const plan=()=>{if(hab!=k)return;modo="";hab=null;lee(k,[p.t[0]+".",...p.p.map(x=>x[0])])};
+  carga(p.m.id,s);A.onerror=plan;A.play().catch(e=>{if(e.name!="AbortError")plan()})}
+function carga(u,s){const f="audio/"+u+".mp3";if(!A.src.endsWith("/"+f))A.src=f;A.playbackRate=A.defaultPlaybackRate=E.v;
+  if(A.readyState)A.currentTime=s;else A.onloadedmetadata=()=>{A.onloadedmetadata=null;A.currentTime=s}}
+const ORD=()=>E.t===""?[...MODS].sort((a,b)=>a.u-b.u||a.p-b.p):MODS.filter(m=>m.p==E.t);
+const secs=u=>PI.filter(p=>p.m.id==u),aqui=()=>{const t=modo=="lista"?A.currentTime||E.s:E.s,P=secs(E.u);let p=P[0],j=0;for(const x of P)AT[x.id].forEach((y,i)=>{if(y<=t+.05){p=x;j=i}});return{p,j,t}};
+const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,0);
+function toca(u=E.u,s=E.s){calla();E.u=u;E.s=s;modo="lista";guarda();A.onerror=()=>{const x=$("em");if(x)x.textContent=navigator.onLine===false?"Sin internet: esta unidad no está descargada.":"No se pudo cargar el audio. Prueba otra vez."};carga(u,s);A.play().catch(()=>{});ficha();if(view=="esc")escuchar()}
+const suena=()=>modo=="lista"&&!A.paused;
+const alterna=()=>suena()?A.pause():toca();
+// Salta de párrafo en párrafo; el título va junto con su primer párrafo
+function salta(d){const t=aqui().t,P=secs(E.u).flatMap(p=>AT[p.id].filter((_,i)=>i!=1)),i=P.findLastIndex(x=>x<=t+.05);if(d<0&&t-P[i]>4)return ir(P[i]);if(P[i+d]!=null)return ir(P[i+d]);const O=ORD(),k=O.findIndex(m=>m.id==E.u)+d;if(O[k])toca(O[k].id,0)}
+function ir(s){E.s=Math.max(0,Math.min(s,AT[E.u+"$"]-1));if(modo=="lista"&&A.readyState)A.currentTime=E.s;guarda();tic(1)}
+function ficha(){const M=navigator.mediaSession;if(!M)return;const{p}=aqui();
+  M.metadata=new MediaMetadata({title:p.t[0],artist:p.m.name[0],album:"CFA Feed",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]});
+  for(const[a,f]of[["play",()=>toca()],["pause",()=>A.pause()],["previoustrack",()=>salta(-1)],["nexttrack",()=>salta(1)],["seekbackward",()=>ir(aqui().t-10)],["seekforward",()=>ir(aqui().t+10)]])try{M.setActionHandler(a,f)}catch{}}
+let ult="";
+function tic(x){if(modo=="clip"&&A.currentTime>=fin)return calla();const{p,j,t}=aqui();if(modo=="lista"&&A.currentTime){E.s=A.currentTime;if(Math.abs(E.s-(tic.g||0))>5){tic.g=E.s;guarda()}}
+  const k=p.id+j;if(k!=ult){ult=k;x=1;if(modo=="lista")ficha()}
+  if(view!="esc"||!$("er"))return;if(!tic.a)$("er").value=t;$("e0").textContent=mmss(t);
+  if(x){const y=p.p[j-1];$("eh").textContent=p.id==p.m.id?"Resumen de la unidad":p.t[0];$("ex").innerHTML=y?y[0]:p.t[0];$("ez").innerHTML=y?y[1]:p.t[1]}}
+A.ontimeupdate=()=>tic();
+A.onended=()=>{if(modo=="clip")return calla();if(modo!="lista")return;E.h[E.u]=1;E.s=0;const O=ORD(),n=O[O.findIndex(m=>m.id==E.u)+1];if(n)toca(n.id,0);else{guarda();if(view=="esc")escuchar()}};
+A.onplay=A.onpause=()=>{if(modo=="lista"&&navigator.mediaSession)navigator.mediaSession.playbackState=A.paused?"paused":"playing";const b=$("ep");if(b){b.innerHTML=PP();b.setAttribute("aria-label",suena()?"Pausar":"Reproducir")}};
+const PP=()=>svg(suena()?'<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>':'<path d="M8 5v14l11-7z"/>');
+const DC="cfa-audio",url=u=>new URL("audio/"+u+".mp3",location.href).href;
+function escuchar(){const O=ORD();if(!O.some(m=>m.id==E.u)&&!suena()){E.u=O[0].id;E.s=0}const m=MODS.find(x=>x.id==E.u),T=AT[E.u+"$"],tot=O.reduce((s,x)=>s+AT[x.id+"$"],0),y=$("esc").scrollTop;
+  $("esc").innerHTML=`<div class="pg" style="gap:16px;padding-top:16px"><h2>Escuchar</h2><p>La teoría en inglés para caminar o viajar. Toca una palabra para ver qué significa.</p>
+  <div class="band" style="background:var(--soft)"><div><b>${m.name[0]}</b><div class="mut" id="eh"></div></div><div class="tx"><div id="ex" lang="en"></div><div id="ez" class="es" lang="es" ${E.es?"":"hidden"}></div></div>
+  <div><input type="range" id="er" min="0" max="${T}" step="1" aria-label="Avance"><div class="row mut"><span id="e0" style="margin-right:auto"></span><span>${mmss(T)}</span></div></div>
+  <div class="ctl"><button class="ico" id="e1" aria-label="Idea anterior">${svg('<path d="M18 6 9 12l9 6zM6 6v12"/>')}</button><button class="ico" id="e2" aria-label="Retroceder 10 segundos"><b>−10</b></button><button class="ico play" id="ep" aria-label="${suena()?"Pausar":"Reproducir"}">${PP()}</button><button class="ico" id="e3" aria-label="Avanzar 10 segundos"><b>+10</b></button><button class="ico" id="e4" aria-label="Idea siguiente">${svg('<path d="m6 6 9 6-9 6zM18 6v12"/>')}</button></div>
+  <div class="row"><label style="flex:1">Velocidad<select id="ev">${[[.75,"Lenta"],[.9,"Pausada"],[1,"Normal"],[1.15,"Rápida"],[1.3,"Muy rápida"]].map(([v,n])=>`<option value="${v}" ${v==E.v?"selected":""}>${n}</option>`).join("")}</select></label><button class="chip" id="es" aria-pressed="${E.es}" style="align-self:end;min-height:48px">${E.es?"Ocultar español":"Ver en español"}</button></div><p id="em" class="mut" role="status"></p></div>
+  <label>Qué escuchar<select id="et"><option value="">Todos los temas, mezclados</option>${TOPICS.map((t,i)=>`<option value="${i}" ${E.t===String(i)?"selected":""}>${t.name[0]}</option>`).join("")}</select></label>
+  <div><button class="btn alt" id="ed0" style="width:100%">Descargar para oír sin internet (${Math.round(tot*5/1000)||1} MB)</button><p id="ed1" class="mut" role="status" style="margin-top:8px"></p></div>
+  <div class="mods">${O.map(x=>`<button data-u="${x.id}" ${x.id==E.u?'aria-current="true"':""}><span>${x.name[0]}</span><small>${E.h[x.id]?"Oído · ":""}${mmss(AT[x.id+"$"])}</small></button>`).join("")}</div></div>`;
+  const on=(i,f)=>$(i).onclick=f;$("er").value=E.s;tic(1);$("esc").scrollTop=y;
+  on("ep",alterna);on("e1",()=>salta(-1));on("e4",()=>salta(1));on("e2",()=>ir(aqui().t-10));on("e3",()=>ir(aqui().t+10));
+  $("er").oninput=e=>{tic.a=1;$("e0").textContent=mmss(+e.target.value)};$("er").onchange=e=>{tic.a=0;ir(+e.target.value)};
+  $("ev").onchange=e=>{E.v=+e.target.value;A.playbackRate=A.defaultPlaybackRate=E.v;guarda()};
+  on("es",()=>{E.es=!E.es;guarda();escuchar()});$("et").onchange=e=>{E.t=e.target.value;guarda();escuchar()};
+  $("esc").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{toca(b.dataset.u,0);$("esc").scrollTop=0});
+  on("ed0",()=>baja(O));baja.v?.()}
+async function baja(O){const m=t=>{baja.t=t;const x=$("ed1");if(x)x.textContent=t};baja.v=()=>m(baja.t||"");if(baja.on)return;if(!window.caches||!navigator.serviceWorker?.controller)return m("Para descargar, instala la app o vuelve a abrirla con internet.");
+  baja.on=1;let n=0;try{const c=await caches.open(DC);for(const x of O){m(`Descargando ${n+1} de ${O.length}. Deja la app abierta.`);if(!await c.match(url(x.id))){const r=await fetch(url(x.id));if(!r.ok)throw 0;await c.put(url(x.id),r)}n++}m("Listo. Ya puedes escuchar estas unidades sin internet.")}catch{m(`Se descargaron ${n} de ${O.length}. Revisa tu internet o espacio y toca otra vez para seguir.`)}baja.on=0}
+// Tocar una palabra en inglés: se oye y sale su significado
+const lema=w=>[w,w.replace(/ies$/,"y"),w.replace(/s$/,""),w.replace(/es$/,""),w.replace(/ed$/,""),w.replace(/d$/,""),w.replace(/ing$/,""),w.replace(/ing$/,"e"),w.replace(/ly$/,"")].find(x=>x in GLO);
+document.addEventListener("click",e=>{const w=$("wd");if(w.contains(e.target))return;w.hidden=true;const el=e.target;if(!el.closest||el.closest("button,a,select,input,textarea,summary,label,svg")||el.closest("[lang]")?.lang!="en"||String(getSelection()))return;
+  let n,o;if(document.caretPositionFromPoint){const c=document.caretPositionFromPoint(e.clientX,e.clientY);n=c?.offsetNode;o=c?.offset}else{const c=document.caretRangeFromPoint?.(e.clientX,e.clientY);n=c?.startContainer;o=c?.startOffset}
+  if(n?.nodeType!=3)return;const s=n.data,re=/[A-Za-zÀ-ÿ]+(?:[-’'&][A-Za-zÀ-ÿ]+)*/g,X=[...s.matchAll(re)],i=X.findIndex(x=>x.index<=o&&o<=x.index+x[0].length);if(i<0)return;
+  const R=document.createRange();R.setStart(n,X[i].index);R.setEnd(n,X[i].index+X[i][0].length);if(![...R.getClientRects()].some(b=>e.clientX>=b.left-6&&e.clientX<=b.right+6&&e.clientY>=b.top-6&&e.clientY<=b.bottom+6))return;
+  let t=X[i][0],k=lema(t.toLowerCase());
+  // Primero busca la frase completa: "yield curve" antes que "yield"
+  for(const L0 of[3,2]){let ok=0;for(let a=Math.max(0,i-L0+1);a<=i&&a+L0<=X.length;a++){const z=X[a+L0-1],f=s.slice(X[a].index,z.index+z[0].length),q=lema(f.toLowerCase());if(q){t=f;k=q;ok=1;break}}if(ok)break}
+  palabra(t,k)});
+function palabra(t,k){const w=$("wd"),d=document.querySelector("dialog[open]")||document.body;if(w.parentNode!=d)d.append(w);
+  w.innerHTML=`<b lang="en"></b><p>${k?GLO[k]:"No está en el glosario. Toca “Traducir”."}</p><div class="row"><button data-1>Repetir</button><button data-2>Lento</button><a target="_blank" rel="noopener" href="https://translate.google.com/?sl=en&tl=es&op=translate&text=${encodeURIComponent(t)}">Traducir</a><button data-3>Cerrar</button></div>`;w.firstChild.textContent=t;w.hidden=false;
+  const di=r=>{if(hab){const h=hab;calla();w.hidden=false}para();habla([t],r,x=>{if(x)w.querySelector("p").textContent+=" (Tu navegador no tiene voz en inglés.)"})};di(.9);
+  w.querySelector("[data-1]").onclick=()=>di(.9);w.querySelector("[data-2]").onclick=()=>di(.55);w.querySelector("[data-3]").onclick=()=>w.hidden=true}
+window.speechSynthesis?.getVoices();
+
+function show(v){view=v;calla();for(const s of["feed","teoria","esc","retos","prog"])$(s).hidden=s!=v;
   document.querySelectorAll("nav button").forEach(b=>b.dataset.v==v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
-  if(v=="teoria")teoria();if(v=="retos")retos();if(v=="prog")prog();if(v=="feed"){if(S.daily[dk()]&&feed.firstElementChild?.classList.contains("d"))reset();feed.focus({preventScroll:true})}}
+  if(v=="teoria")teoria();if(v=="esc")escuchar();if(v=="retos")retos();if(v=="prog")prog();if(v=="feed"){if(S.daily[dk()]&&feed.firstElementChild?.classList.contains("d"))reset();feed.focus({preventScroll:true})}}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
-const route=()=>{const h=location.hash.slice(1);if(["retos","feed","teoria"].includes(h))show(h)};addEventListener("hashchange",route);
+const route=()=>{const h=location.hash.slice(1);if(["retos","feed","teoria","esc"].includes(h))show(h)};addEventListener("hashchange",route);
 // Un simulacro en curso sobrevive si la página se actualiza
 const boot=d=>{if(d?.tv)tv={...tv,...d.tv};if(d?.quiz){quiz=d.quiz;show("retos")}};
 window.claude?.hot?.snapshot?.(()=>({quiz,tv}));
@@ -432,7 +519,7 @@ window.claude?.hot?.snapshot?.(()=>({quiz,tv}));
 try{if(!localStorage.getItem(KEY+"r1")){const d=S.days["2026-12-22"];if(d){d.n=d.ok=0;d.m=0;localStorage.setItem(KEY,JSON.stringify(S))}localStorage.setItem(KEY+"r1","1")}}catch{}
 check();head();reset();route();
 // Versión nueva: al volver a la app se recarga sola; si la estás usando, avisa con un botón. Nunca en medio de un reto
-const libre=()=>!(quiz&&!quiz.fin)&&!document.querySelector("dialog[open]");
+const libre=()=>A.paused&&!(quiz&&!quiz.fin)&&!document.querySelector("dialog[open]");
 const nueva=async()=>{if(document.hidden||!location.protocol.startsWith("http"))return false;
   try{return+((await(await fetch("./",{cache:"no-cache"})).text()).match(/const V="(\d+)"/)?.[1]||0)>+V}catch{return false}};
 const avisa=async()=>{if(await nueva())$("up").hidden=!libre()};
